@@ -28,6 +28,9 @@ public partial class MainWindow : Window
     private ClockLayout _layout = ClockLayout.Vertical;
     private ClockSettings _settings = ClockSettings.Default;
 
+    private readonly ReminderService _reminders;
+    private bool _exiting;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -42,6 +45,14 @@ public partial class MainWindow : Window
         }
 
         if (_clocks.Count == 0) _clocks.Add(ClockCatalog.Default[0]);
+        _reminders = new ReminderService(this);
+        Closing += (_, e) =>
+        {
+            if (_exiting || !_reminders.HasReminders) return;
+            e.Cancel = true;
+            SaveSettings();
+            _ = Dispatcher.InvokeAsync(_reminders.HideClock);
+        };
         BuildContextMenu();
         _timer.Tick += Timer_Tick;
         RenderClocks();
@@ -85,19 +96,36 @@ public partial class MainWindow : Window
         layoutMenu.Items.Add(_verticalLayoutMenuItem);
         layoutMenu.Items.Add(_horizontalLayoutMenuItem);
 
+        var minimizeToTray = new MenuItem { Header = "Minimize to tray" };
+        minimizeToTray.Click += (_, _) => _reminders.HideClock();
+
         var exit = new MenuItem { Header = "Exit" };
-        exit.Click += (_, _) => Close();
+        exit.Click += (_, _) => Exit();
+
+        var reminders = new MenuItem { Header = "Timers and alarms..." };
+        reminders.Click += (_, _) => _reminders.ShowWindow();
 
         menu.Items.Add(manageClocks);
+        menu.Items.Add(reminders);
         menu.Items.Add(_showDateMenuItem);
         menu.Items.Add(_alwaysOnTopMenuItem);
         menu.Items.Add(layoutMenu);
         menu.Items.Add(new Separator());
+        menu.Items.Add(minimizeToTray);
         menu.Items.Add(exit);
         ContextMenu = menu;
     }
 
-    private void Timer_Tick(object? sender, EventArgs e) => RenderClocks();
+    internal void Exit()
+    {
+        _exiting = true;
+        Close();
+    }
+
+    private void Timer_Tick(object? sender, EventArgs e)
+    {
+        if (IsVisible && WindowState != WindowState.Minimized) RenderClocks();
+    }
 
     private void SetLayout(ClockLayout layout)
     {
@@ -241,6 +269,7 @@ public partial class MainWindow : Window
     private void Window_Closed(object? sender, EventArgs e)
     {
         _timer.Stop();
+        _reminders.Dispose();
         SaveSettings();
     }
 

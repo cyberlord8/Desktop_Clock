@@ -1,49 +1,28 @@
 # Developer Backlog
 
+## Implemented
+
+### Timers and Alarms
+
+- Create one-shot countdown Timers and clock-time Alarms from natural-language requests. Preview the schedule before confirming. The parser runs independently of the WPF interface.
+- Repeat Alarms daily, on a named weekday each week, or on an ordinal weekday each month. For example, “Play scrabble every second Wednesday at 4 PM.”
+- Edit an existing reminder's time or repeat rule in place. The original schedule stays active until the change is saved. Saving a Timer edit starts the revised countdown.
+- List, cancel, and dismiss reminders. Schedules persist across app restarts, and overdue reminders appear when the app reopens. For repeating Alarms, the latest missed occurrence appears.
+- Snooze a due reminder for five minutes. Snoozes persist across restarts. A repeating Alarm keeps its regular schedule.
+
+### Windows tray and application icon
+
+- **Minimize to tray** hides the clock while reminders continue running. The tray menu can restore the clock, open **Timers and alarms**, or exit the application.
+- **Exit** closes the application from the clock menu. **Exit Desktop Clock** does the same from the tray.
+- The Twin Clocks icon is used for the Windows executable, app windows, and tray.
+
 ## Planned
 
-### Natural-language Timers and Alarms
+### Timer and reminder enhancements
 
-Add a reminder feature that lets the user type a natural-language request instead of filling out a form with time controls and a description field.
-
-Examples:
-
-- “Set an alarm for 4 PM to remind me to feed the dogs.”
-- “Remind me in 20 minutes to check the oven.”
-
-Timers and Alarms are sibling concepts with different time semantics:
-
-- A **Timer** counts down from a duration and fires when the duration elapses.
-- An **Alarm** is scheduled for a calendar date and clock time, and may eventually support recurrence.
-
-They should share reminder delivery, notification, dismissal, and snooze behavior without being represented as the same domain concept.
-
-#### Initial scope
-
-- Add persisted Timer and Alarm models to the core module.
-- Add a natural-language input surface to the WPF application.
-- Parse common duration and date/time phrases into a structured draft.
-- Show the interpreted description, target, and type for confirmation before saving.
-- Support one-shot Timers and one-shot Alarms first.
-- Deliver reminders reliably when the widget is minimized or closed.
-- Keep the parsing seam independent of the UI so a local parser can later be replaced or supplemented by an LLM adapter.
-
-#### Acceptance criteria
-
-- “In 20 minutes” creates a Timer draft.
-- “At 4 PM” or “tomorrow at 8 AM” creates an Alarm draft.
-- The user can review and confirm the interpreted request before it is scheduled.
-- Ambiguous or incomplete requests are explained and are not silently scheduled.
-- Timers and Alarms can be listed, cancelled, dismissed, and persisted across application restarts.
-- Existing clock settings and behavior remain unaffected.
-
-#### Follow-up scope
-
-- Recurring Alarms.
-- Pause/resume and restart behavior for Timers.
-- Snooze options and missed-reminder handling.
-- Richer natural-language coverage and optional LLM-backed parsing.
-- Sound selection and notification customization.
+- Add dedicated pause, resume, and restart controls for Timers.
+- Expand snooze beyond the fixed five-minute option and refine handling of missed reminders.
+- Expand natural-language coverage and explore optional LLM-backed parsing.
 
 ### Stopwatch
 
@@ -138,9 +117,8 @@ Add controls for the desktop widget itself:
 
 Integrate more naturally with Windows:
 
-- System tray presence and menu.
 - Start with Windows.
-- Native reminder notifications.
+- Native reminder notifications and notification customization.
 - Configurable reminder sounds.
 
 ### Screen-saver mode

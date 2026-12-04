@@ -1,0 +1,37 @@
+<Window x:Class="DesktopClock.RemindersWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Timers and alarms" Icon="DesktopClock.ico" Width="530" Height="400" MinWidth="420" MinHeight="320"
+        ShowInTaskbar="True" WindowStartupLocation="CenterScreen">
+  <DockPanel Margin="16" LastChildFill="True">
+    <StackPanel DockPanel.Dock="Top">
+      <Label Target="{Binding ElementName=Request}" Padding="0,0,0,6">What would you like to be reminded about?</Label>
+      <TextBlock x:Name="EditingReminder" Margin="0,0,0,6" TextWrapping="Wrap" Visibility="Collapsed" />
+      <TextBox x:Name="Request" MaxLength="500" TextChanged="RequestChanged" />
+      <TextBlock Margin="0,6" TextWrapping="Wrap" Text="Try “Remind me in 20 minutes to check the oven” or “Remind me to feed the dogs every day at 4 PM”." />
+      <StackPanel Orientation="Horizontal" Margin="0,4">
+        <Button Padding="12,4" Click="PreviewClicked" IsDefault="True">Preview</Button>
+        <Button x:Name="Confirm" Margin="8,0,0,0" Padding="12,4" IsEnabled="False" Click="ConfirmClicked">Confirm and schedule</Button>
+        <Button x:Name="CancelEdit" Margin="8,0,0,0" Padding="12,4" Visibility="Collapsed" Click="CancelEditClicked">Cancel edit</Button>
+      </StackPanel>
+      <TextBlock x:Name="Status" Margin="0,4,0,12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+      <TextBlock FontWeight="SemiBold" Margin="0,0,0,6">Scheduled and due reminders</TextBlock>
+    </StackPanel>
+    <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <Button x:Name="Edit" Padding="12,4" Margin="0,0,8,0" IsEnabled="False" Click="EditClicked">Edit</Button>
+      <Button x:Name="Snooze" Padding="12,4" Margin="0,0,8,0" Visibility="Collapsed" Click="SnoozeClicked">Snooze 5 minutes</Button>
+      <Button x:Name="Remove" Padding="12,4" IsEnabled="False" Click="RemoveClicked">Cancel reminder</Button>
+      <Button x:Name="CancelRepeat" Margin="8,0,0,0" Padding="12,4" Visibility="Collapsed" Click="RemoveClicked">Cancel repeating alarm</Button>
+    </WrapPanel>
+    <ListBox x:Name="Reminders" SelectionChanged="SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel Margin="2,3">
+            <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" />
+            <TextBlock Text="{Binding Details}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>
